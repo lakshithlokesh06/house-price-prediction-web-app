@@ -1,0 +1,42 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Prediction Result</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+    <main class="page-shell result-shell">
+        <section class="result-hero">
+            <p class="eyebrow">Estimated market value</p>
+            <h1>{{ predicted_price }}</h1>
+            <p class="intro-copy">
+                This estimate was generated with the saved {{ metadata.best_model }} model
+                and the property details entered in the prediction form.
+            </p>
+            <a class="secondary-button" href="{{ url_for('index') }}">Predict Another House</a>
+        </section>
+
+        <section class="details-card" aria-labelledby="details-title">
+            <div class="form-heading">
+                <p class="eyebrow">Submitted details</p>
+                <h2 id="details-title">Property Profile</h2>
+            </div>
+            <dl class="details-grid">
+                {% for detail in details %}
+                    <div class="detail-item">
+                        <dt>{{ detail.label }}</dt>
+                        <dd>{{ detail.value }}</dd>
+                    </div>
+                {% endfor %}
+            </dl>
+        </section>
+    </main>
+
+    <footer class="site-footer">
+        <span>House Price Prediction System</span>
+        <span>Prediction value: {{ predicted_price }}</span>
+    </footer>
+</body>
+</html>

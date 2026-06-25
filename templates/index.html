@@ -1,0 +1,96 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>House Price Prediction System</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+    <main class="page-shell">
+        <section class="intro-panel">
+            <p class="eyebrow">Real estate intelligence</p>
+            <h1>House Price Prediction System</h1>
+            <p class="intro-copy">
+                Estimate a house price from property size, rooms, amenities, location preference,
+                and furnishing details using a trained machine learning model.
+            </p>
+            <div class="model-strip" aria-label="Model information">
+                <span>{{ metadata.best_model }}</span>
+                <span>{{ metadata.rows }} training records</span>
+                <span>{{ metadata.feature_columns|length }} property inputs</span>
+            </div>
+        </section>
+
+        <section class="form-card" aria-labelledby="prediction-form-title">
+            <div class="form-heading">
+                <p class="eyebrow">Prediction form</p>
+                <h2 id="prediction-form-title">Enter Property Details</h2>
+            </div>
+
+            {% if errors %}
+                <div class="alert" role="alert">
+                    Please review the highlighted fields and try again.
+                </div>
+            {% endif %}
+
+            <form action="{{ url_for('predict') }}" method="post" novalidate>
+                <div class="field-grid">
+                    {% for field in field_groups.numeric %}
+                        <label class="field" for="{{ field.name }}">
+                            <span>{{ field.label }}</span>
+                            <input
+                                type="number"
+                                id="{{ field.name }}"
+                                name="{{ field.name }}"
+                                min="{{ field.min }}"
+                                step="1"
+                                value="{{ form_data.get(field.name, '') }}"
+                                class="{% if errors.get(field.name) %}input-error{% endif %}"
+                                aria-invalid="{{ 'true' if errors.get(field.name) else 'false' }}"
+                                required
+                            >
+                            {% if errors.get(field.name) %}
+                                <small>{{ errors[field.name] }}</small>
+                            {% endif %}
+                        </label>
+                    {% endfor %}
+
+                    {% for field in field_groups.categorical %}
+                        <label class="field" for="{{ field.name }}">
+                            <span>{{ field.label }}</span>
+                            <select
+                                id="{{ field.name }}"
+                                name="{{ field.name }}"
+                                class="{% if errors.get(field.name) %}input-error{% endif %}"
+                                aria-invalid="{{ 'true' if errors.get(field.name) else 'false' }}"
+                                required
+                            >
+                                <option value="">Select an option</option>
+                                {% for value, label in field.options %}
+                                    <option
+                                        value="{{ value }}"
+                                        {% if form_data.get(field.name) == value %}selected{% endif %}
+                                    >
+                                        {{ label }}
+                                    </option>
+                                {% endfor %}
+                            </select>
+                            {% if errors.get(field.name) %}
+                                <small>{{ errors[field.name] }}</small>
+                            {% endif %}
+                        </label>
+                    {% endfor %}
+                </div>
+
+                <button class="primary-button" type="submit">Predict House Price</button>
+            </form>
+        </section>
+    </main>
+
+    <footer class="site-footer">
+        <span>House Price Prediction System</span>
+        <span>Machine learning powered property estimates</span>
+    </footer>
+</body>
+</html>
